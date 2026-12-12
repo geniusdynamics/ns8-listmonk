@@ -16,7 +16,7 @@ repobase="${REPOBASE:-ghcr.io/geniusdynamics}"
 reponame="listmonk"
 # Node.js 25+ no longer ships Corepack, install it from npm
 # renovate: datasource=npm packageName=corepack
-corepack_version=0.36.0
+corepack_version=0.37.0
 # renovate: datasource=docker packageName=docker.io/listmonk/listmonk
 listmonk_version=v6.2.0
 # Create a new empty container image
@@ -25,7 +25,7 @@ container=$(buildah from scratch)
 # Reuse existing nodebuilder-listmonk container, to speed up builds
 if ! buildah containers --format "{{.ContainerName}}" | grep -q nodebuilder-listmonk; then
 	echo "Pulling NodeJS runtime..."
-	buildah from --name nodebuilder-listmonk -v "${PWD}:/usr/src:Z" docker.io/library/node:26.13.0-slim
+	buildah from --name nodebuilder-listmonk -v "${PWD}:/usr/src:Z" docker.io/library/node:26.15.0-slim
 	buildah run nodebuilder-listmonk sh -c "npm install -g corepack@${corepack_version} && corepack enable"
 fi
 
@@ -51,7 +51,7 @@ buildah config --entrypoint=/ \
 	--label="org.nethserver.tcp-ports-demand=1" \
 	--label="org.nethserver.rootfull=0" \
     --label="org.nethserver.min-core=3.0.0" \
-	--label="org.nethserver.images=docker.io/postgres:15.20-alpine3.24 docker.io/listmonk/listmonk:$listmonk_version" \
+	--label="org.nethserver.images=docker.io/postgres:15.20-alpine3.25 docker.io/listmonk/listmonk:$listmonk_version" \
 	"${container}"
 # Commit the image
 buildah commit "${container}" "${repobase}/${reponame}"
